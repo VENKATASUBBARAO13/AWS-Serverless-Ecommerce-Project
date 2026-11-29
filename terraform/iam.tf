@@ -35,3 +35,24 @@ resource "aws_iam_role_policy_attachment" "lambda_basic" {
   role       = aws_iam_role.lambda[each.key].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
+
+
+# Products microservice DynamoDB permissions
+
+resource "aws_iam_role_policy" "products_dynamodb" {
+  name = "${var.project_name}-products-dynamodb-policy"
+  role = aws_iam_role.lambda["products"].name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:Query"
+      ]
+      Resource = module.dynamodb.products_table_arn
+    }]
+  })
+}
