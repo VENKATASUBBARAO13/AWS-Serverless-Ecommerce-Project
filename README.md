@@ -1,70 +1,48 @@
-
 # CloudCart — AWS Serverless E-Commerce Application
-
-A modern, responsive e-commerce application built using AWS serverless services, Infrastructure as Code (IaC), and automated CI/CD pipelines.
-
-CloudCart demonstrates the end-to-end implementation of a cloud-native application, from infrastructure provisioning and backend API development to frontend deployment and content delivery.
 
 ![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![AWS WAF](https://img.shields.io/badge/AWS_WAF-DD344C?style=for-the-badge)
 
----
+A responsive, cloud-native e-commerce application built with AWS serverless services, Terraform Infrastructure as Code (IaC), and GitHub Actions CI/CD. CloudCart demonstrates infrastructure provisioning, serverless API development, automated deployment, secure content delivery and web application security.
 
-## Project Overview
+[Live application](https://d1l0q6uof2kow.cloudfront.net) · [Source code](https://github.com/VENKATASUBBARAO13/AWS-Serverless-Ecommerce-Project)
 
-CloudCart is a serverless e-commerce application that allows users to browse products, search and filter categories, manage their shopping cart, place orders, and track order status.
-
-The application eliminates the need to manage traditional application servers by leveraging AWS managed services.
-
-The infrastructure is provisioned using Terraform, while GitHub Actions automates infrastructure deployment, product catalog seeding, and frontend deployment.
+> Deployed in a temporary Pluralsight AWS sandbox. The live URL may become unavailable when the sandbox expires.
 
 ## Features
 
-- Modern and responsive e-commerce storefront
-- Dynamic catalog containing 50 products
-- Six product categories
-- Real-time product and brand search
-- Category filtering and product sorting
-- Animated promotional banners
-- Shopping cart with quantity management
-- Persistent browser shopping sessions
-- Order placement and tracking
-- Loading indicators and toast notifications
-- HTTPS content delivery through CloudFront
-- Automated infrastructure and frontend deployment
+- Responsive storefront with 50 demonstration products across six categories
+- Product and brand search, category filtering and sorting
+- Animated promotional banners, loading indicators and toast notifications
+- Shopping cart with quantity management and persistent browser sessions
+- Order placement and order status tracking
+- Serverless backend with DynamoDB persistence
+- Private S3 hosting with CloudFront Origin Access Control and HTTPS
+- Automated infrastructure provisioning, catalog seeding and frontend deployment
+- AWS WAF integration with 19 configured rules and traffic monitoring
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    U[Users / Web Browser]
-    CF[Amazon CloudFront]
-    S3[Amazon S3 - Frontend]
-    API[Amazon API Gateway - HTTP API]
-
-    LP[AWS Lambda - Products]
-    LC[AWS Lambda - Cart]
-    LO[AWS Lambda - Orders]
-
-    DP[(DynamoDB - Products)]
-    DC[(DynamoDB - Cart)]
-    DO[(DynamoDB - Orders)]
-
-    U -->|HTTPS| CF
-    CF -->|Origin Access Control| S3
-    U -->|RESTful HTTP Requests| API
-
-    API --> LP
-    API --> LC
-    API --> LO
-
-    LP --> DP
-    LC --> DC
-    LO --> DO
-
+    U[Users / Browser] -->|HTTPS| WAF[AWS WAF - Global Web ACL]
+    WAF --> CF[Amazon CloudFront]
+    CF -->|Origin Access Control| S3[Private Amazon S3 - Frontend]
+    U -->|Direct HTTPS API requests| API[Amazon API Gateway - HTTP API]
+    API --> LP[Lambda - Products]
+    API --> LC[Lambda - Cart]
+    API --> LO[Lambda - Orders]
+    LP --> DP[(DynamoDB - Products)]
+    LC --> DC[(DynamoDB - Cart)]
+    LO --> DO[(DynamoDB - Orders)]
+    LP -.-> CW[Amazon CloudWatch]
+    LC -.-> CW
+    LO -.-> CW
+    WAF -.-> CW
     GH[GitHub Repository] --> GA[GitHub Actions]
     GA --> TF[Terraform]
     TF -.-> API
@@ -76,58 +54,90 @@ flowchart TD
     TF -.-> DO
     TF -.-> S3
     TF -.-> CF
-
-    GA -->|Frontend Deployment| S3
-    GA -->|Cache Invalidation| CF
+    GA -->|Seed catalog| DP
+    GA -->|Sync frontend| S3
+    GA -->|Cache invalidation| CF
+    CON[AWS Management Console] -.->|Manual configuration| WAF
 ```
+
+WAF inspects requests sent to CloudFront. The browser calls API Gateway directly; these API requests do not pass through the CloudFront Web ACL.
 
 ## Technology Stack
 
 ### AWS Cloud Services
 
-| Service | Purpose |
+![S3](https://img.shields.io/badge/Amazon_S3-569A31?style=for-the-badge&logo=amazons3&logoColor=white)
+![CloudFront](https://img.shields.io/badge/Amazon_CloudFront-8C4FFF?style=for-the-badge)
+![API Gateway](https://img.shields.io/badge/API_Gateway-FF4F8B?style=for-the-badge&logo=amazonapigateway&logoColor=white)
+![Lambda](https://img.shields.io/badge/AWS_Lambda-FF9900?style=for-the-badge&logo=awslambda&logoColor=white)
+![DynamoDB](https://img.shields.io/badge/DynamoDB-4053D6?style=for-the-badge&logo=amazondynamodb&logoColor=white)
+![IAM](https://img.shields.io/badge/AWS_IAM-DD344C?style=for-the-badge)
+![CloudWatch](https://img.shields.io/badge/CloudWatch-FF4F8B?style=for-the-badge&logo=amazoncloudwatch&logoColor=white)
+![WAF](https://img.shields.io/badge/AWS_WAF-DD344C?style=for-the-badge)
+
+| Service | Implementation |
 |---|---|
-| Amazon S3 | Static frontend hosting |
-| Amazon CloudFront | HTTPS content delivery and caching |
-| Amazon API Gateway | HTTP API and backend routing |
-| AWS Lambda | Serverless backend processing |
-| Amazon DynamoDB | NoSQL database for products, carts and orders |
-| AWS IAM | Access management and service permissions |
-| Amazon CloudWatch | Lambda execution logs and troubleshooting |
+| Amazon S3 | Private static frontend storage |
+| Amazon CloudFront | Global content delivery, caching and HTTPS |
+| Amazon API Gateway | HTTP API routing and Lambda integration |
+| AWS Lambda | Product, cart and order backend functions |
+| Amazon DynamoDB | NoSQL storage for products, carts and orders |
+| AWS IAM | Service roles and access permissions |
+| Amazon CloudWatch | Lambda execution logs and monitoring |
+| AWS WAF | CloudFront request inspection and web security rules |
 
 ### Infrastructure and DevOps
 
-| Technology | Purpose |
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![AWS CLI](https://img.shields.io/badge/AWS_CLI-232F3E?style=for-the-badge)
+![YAML](https://img.shields.io/badge/YAML-CB171E?style=for-the-badge&logo=yaml&logoColor=white)
+![HCL](https://img.shields.io/badge/HCL-844FBA?style=for-the-badge)
+
+| Technology | Implementation |
 |---|---|
-| Terraform | Infrastructure as Code |
-| GitHub | Version control and source code management |
-| GitHub Actions | Automated CI/CD workflows |
-| AWS CLI | AWS resource operations during deployment |
-| Boto3 | Python-based AWS service integration |
+| Terraform / HCL | Infrastructure provisioning and configuration |
+| GitHub Actions / YAML | Automated deployment workflows |
+| Git and GitHub | Version control and source code management |
+| AWS CLI | S3 synchronization and CloudFront invalidation |
 
 ### Application Development
 
-| Technology | Purpose |
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Boto3](https://img.shields.io/badge/Boto3-FF9900?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white)
+![Lucide](https://img.shields.io/badge/Lucide_Icons-F56565?style=for-the-badge)
+
+| Technology | Implementation |
 |---|---|
+| Python | Backend functions and catalog seeding |
+| Boto3 | Python SDK for AWS integration |
+| JavaScript | Storefront logic and API integration |
 | HTML5 | Frontend structure |
 | CSS3 | Responsive styling and animations |
-| JavaScript | Frontend functionality and API integration |
-| Python | Backend functions and product seeding |
-| Lucide Icons | Modern user interface icons |
+| JSON | API payloads and responses |
+| Lucide Icons | User interface icons |
+| Browser LocalStorage | Shopping session identification |
+
+### Development Environment
+
+Pluralsight AWS Cloud Sandbox, AWS Management Console, GitHub web interface and AWS Region `us-east-1` (N. Virginia).
 
 ## Application Workflow
 
-1. Users access the application through the CloudFront distribution.
-2. CloudFront retrieves frontend assets from the private S3 bucket using Origin Access Control.
-3. JavaScript sends HTTP requests to Amazon API Gateway.
-4. API Gateway routes requests to the appropriate Lambda function.
-5. Lambda functions interact with DynamoDB tables.
-6. API responses are returned to the frontend.
-7. Users can browse products, manage their cart, place orders, and track order status.
+1. Users open the storefront through CloudFront, where WAF inspects incoming requests.
+2. CloudFront retrieves static assets from the private S3 origin using OAC.
+3. Frontend JavaScript sends HTTP requests directly to API Gateway.
+4. API Gateway invokes the relevant Lambda function.
+5. Lambda reads or writes DynamoDB data and returns an API response.
+6. The storefront updates the catalog, cart or order details.
 
 ## Product Catalog
-
-The application contains 50 demonstration products distributed across six categories.
 
 | Category | Products |
 |---|---:|
@@ -139,32 +149,20 @@ The application contains 50 demonstration products distributed across six catego
 | Smartwatches | 6 |
 | **Total** | **50** |
 
-Each product contains information such as:
-
-- Product ID
-- Product name
-- Brand
-- Category
-- Price
-- Original price
-- Stock quantity
-- Demonstration rating
-- Product image path
-
-Category icons are currently used as visual placeholders.
+Product records include ID, name, brand, category, price, original price, stock, demonstration rating and image path. Category icons serve as visual placeholders. Prices and ratings are demonstration data.
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/products` | Retrieve product catalog |
 | GET | `/cart?session_id={id}` | Retrieve shopping cart |
-| POST | `/cart` | Add or update a cart item |
-| DELETE | `/cart` | Remove a cart item |
-| POST | `/orders` | Create a new order |
+| POST | `/cart` | Add or update cart item |
+| DELETE | `/cart` | Remove cart item |
+| POST | `/orders` | Create order |
 | GET | `/orders?order_id={id}` | Retrieve order details |
 
-### Add Product to Cart
+### Add or update cart item
 
 ```json
 {
@@ -174,80 +172,50 @@ Category icons are currently used as visual placeholders.
 }
 ```
 
-### Place an Order
+### Place an order
 
 ```json
 {
   "session_id": "example-session-id",
   "items": [
-    {
-      "product_id": "P001",
-      "quantity": 1
-    },
-    {
-      "product_id": "P011",
-      "quantity": 1
-    }
+    { "product_id": "P001", "quantity": 1 },
+    { "product_id": "P011", "quantity": 1 }
   ]
 }
 ```
 
 ## Database Design
 
-Amazon DynamoDB is used to store application data.
-
-| Table | Purpose |
+| DynamoDB table | Purpose |
 |---|---|
 | `cloudcart-products` | Product catalog and inventory information |
-| `cloudcart-cart` | Session-based shopping cart items |
-| `cloudcart-orders` | Order details and order status |
+| `cloudcart-cart` | Session-based cart items |
+| `cloudcart-orders` | Order details and status |
 
 ## Infrastructure as Code
 
-Terraform is used to provision and manage the AWS infrastructure.
+Terraform provisions Lambda functions, API Gateway HTTP API routes and integrations, DynamoDB tables, IAM roles and permissions, the private S3 bucket, CloudFront distribution, Origin Access Control and infrastructure outputs.
 
-The infrastructure includes:
+AWS WAF was configured separately through the AWS console. Its association is not yet reconciled with Terraform.
 
-- AWS Lambda functions
-- Amazon API Gateway HTTP API
-- API integrations and routes
-- Amazon DynamoDB tables
-- IAM roles and permissions
-- Amazon S3 frontend bucket
-- CloudFront distribution
-- CloudFront Origin Access Control
-- Infrastructure outputs
+## CI/CD Pipelines
 
-This approach enables repeatable infrastructure provisioning and reduces manual configuration.
-
-## CI/CD Pipeline
-
-GitHub Actions automates the application deployment process.
-
-### Infrastructure Deployment
+### Infrastructure deployment
 
 ```mermaid
 flowchart LR
-    A[GitHub Repository] --> B[GitHub Actions]
-    B --> C[Terraform Init]
-    C --> D[Terraform Validate]
-    D --> E[Terraform Plan]
-    E --> F[Terraform Apply]
-    F --> G[AWS Infrastructure]
+    A[GitHub Actions] --> B[Terraform Init]
+    B --> C[Terraform Validate]
+    C --> D[Terraform Plan]
+    D --> E[Terraform Apply]
+    E --> F[AWS Infrastructure]
 ```
 
-### Product Catalog Seeding
+### Product catalog seeding
 
-The Seed Product Catalog workflow:
+The Seed Product Catalog workflow checks out the repository, sets up Python, installs Boto3, configures AWS credentials, executes `scripts/seed_products.py` and verifies the DynamoDB product count.
 
-1. Checks out the repository.
-2. Configures the Python environment.
-3. Installs Boto3.
-4. Configures AWS credentials.
-5. Executes the product seeding script.
-6. Verifies the DynamoDB product count.
-
-### Frontend Deployment
+### Frontend deployment
 
 ```mermaid
 flowchart LR
@@ -259,159 +227,191 @@ flowchart LR
     F --> G[Updated Website]
 ```
 
-The frontend deployment workflow runs automatically when frontend files are updated on the main branch. It also supports manual execution.
+The frontend workflow supports automatic deployment on frontend changes to the main branch and manual execution.
 
-## Deployment Instructions
+## Step-by-Step Deployment
 
-### Step 1: Clone the Repository
+These instructions describe a fresh sandbox deployment. Do not rerun Terraform Apply against the existing WAF-enabled distribution until the manual association has been reconciled.
+
+### Step 1 — Clone the repository
 
 ```bash
 git clone https://github.com/VENKATASUBBARAO13/AWS-Serverless-Ecommerce-Project.git
-
 cd AWS-Serverless-Ecommerce-Project
 ```
 
-### Step 2: Configure GitHub Secrets
+Alternatively, edit files and run workflows directly through GitHub.
 
-Navigate to:
+### Step 2 — Configure AWS credentials
 
-Settings → Secrets and variables → Actions
+Start the AWS sandbox and navigate to GitHub **Settings → Secrets and variables → Actions**. Add the following repository secrets:
 
-Configure the following repository secrets:
-
-| Secret | Description |
+| Secret | Purpose |
 |---|---|
-| `AWS_ACCESS_KEY_ID` | AWS access key |
-| `AWS_SECRET_ACCESS_KEY` | AWS secret access key |
+| `AWS_ACCESS_KEY_ID` | Temporary AWS access key |
+| `AWS_SECRET_ACCESS_KEY` | Temporary AWS secret key |
 | `AWS_SESSION_TOKEN` | Temporary AWS session token |
 
-The project uses temporary AWS sandbox credentials.
+Use region `us-east-1`. Refresh expired sandbox credentials before running workflows. Never commit credentials.
 
-AWS Region: `us-east-1`
+### Step 3 — Deploy infrastructure
 
-### Step 3: Deploy AWS Infrastructure
+Open GitHub Actions and execute the Terraform deployment workflow. Verify initialization, validation, plan and apply. Record the API Gateway URL, frontend bucket name, CloudFront distribution ID, frontend URL and DynamoDB table names from the outputs.
 
-Navigate to the GitHub Actions tab and execute the Terraform deployment workflow.
+### Step 4 — Seed the product catalog
 
-Verify that the required AWS resources have been successfully provisioned.
-
-Record the following Terraform outputs:
-
-- API Gateway URL
-- Frontend S3 bucket name
-- CloudFront distribution ID
-- CloudFront frontend URL
-- DynamoDB table names
-
-### Step 4: Seed the Product Catalog
-
-Navigate to:
-
-Actions → Seed Product Catalog → Run workflow
-
-The workflow executes:
+Verify that `scripts/seed_products.py` references the correct region and products table. Open **Actions → Seed Product Catalog → Run workflow**. The workflow executes:
 
 ```bash
 python scripts/seed_products.py
 ```
 
-Verify that the products table contains 50 items.
+Verify that the products table contains 50 items and that `GET /products` returns the catalog.
 
-### Step 5: Configure Frontend Integration
+### Step 5 — Configure frontend integration
 
-Update the API Gateway endpoint in:
-
-```text
-frontend/app.js
-```
+Update the API Gateway endpoint in `frontend/app.js`:
 
 ```javascript
 const API_URL = "YOUR_API_GATEWAY_URL";
 ```
 
-Update the S3 bucket name and CloudFront distribution ID in:
+Replace the existing S3 bucket name and CloudFront distribution ID in `.github/workflows/frontend-deploy.yml` with the outputs from your deployment. Commit the configuration changes.
 
-```text
-.github/workflows/frontend-deploy.yml
-```
+### Step 6 — Deploy frontend
 
-Ensure that the product seeding script and workflow reference the correct DynamoDB products table.
+Open **Actions → Frontend Deploy → Run workflow**. Verify successful S3 synchronization and CloudFront invalidation. Open the generated CloudFront URL after deployment completes.
 
-### Step 6: Deploy the Frontend
+### Step 7 — Test application functionality
 
-Navigate to:
+Verify the catalog, search, category filtering, sorting, cart operations, checkout and order tracking. Confirm order persistence in DynamoDB and inspect Lambda logs in CloudWatch.
 
-Actions → Frontend Deploy → Run workflow
+### Step 8 — Configure AWS WAF
 
-The workflow synchronizes the frontend files to Amazon S3 and creates a CloudFront cache invalidation.
+1. Open AWS WAF & Shield in the AWS Management Console.
+2. Select **Protection packs (web ACLs) → Create protection pack (web ACL)**.
+3. Choose **E-commerce & transaction platforms** as the app category and **Web** as the app focus.
+4. Under Add resources, choose **Add CloudFront or Amplify resources** and select the CloudCart distribution.
+5. Select **Recommended rules for you**, as used in this project. Review costs and rule actions before creating it; premium managed groups may incur additional charges.
+6. Set the name to `cloudcart-waf` and leave request body inspection at the default 16 KB.
+7. Create the protection pack and verify the CloudFront association under Manage resources.
+8. Review managed rules and rate-based rules. The rate-based rules in this deployment use Count mode.
+9. Retest the website and verify traffic metrics in the WAF dashboard.
 
-### Step 7: Access the Application
+For a repeatable production deployment, manage the Web ACL and CloudFront association in Terraform instead of relying on manual configuration. Reconcile existing resources before applying changes.
 
-Open the CloudFront URL generated by Terraform.
+## AWS WAF Integration
 
-Verify the product catalog, search functionality, category filtering, shopping cart, checkout, and order tracking.
+| Setting | Implemented configuration |
+|---|---|
+| Web ACL | `cloudcart-waf` |
+| Scope | Global (CloudFront) |
+| Protection package | AWS Recommended Rules |
+| Configured rules | 19 |
+| Associated resource | CloudCart CloudFront distribution |
+| Body inspection limit | 16 KB |
+| Configuration method | AWS Management Console |
+
+### Configured protections
+
+| Protection | Observed configuration |
+|---|---|
+| Layer 7 anti-DDoS managed rules | Configured |
+| IPv4 allowlist | Configured |
+| IPv6 allowlist | Configured |
+| IPv4 blocklist | Configured |
+| IPv6 blocklist | Configured |
+| Geographic restriction | Configured |
+| Global rate-based rule | Count |
+| GET rate-based rule | Count |
+| POST rate-based rule | Count |
+| Body size restriction | Count |
+| Amazon IP reputation list | Configured |
+| Managed IP DDoS rate limit | Count |
+| Anonymous IP list | Configured |
+| Common rule set | Configured |
+| Known bad inputs | Configured |
+| PHP rule set | Configured |
+| SQL injection rule set | Configured |
+| Admin protection rule set | Configured |
+| Bot Control rule set | Configured |
+
+Count mode records matching requests without blocking them. Individual managed rule actions were not independently verified. Bot Control and advanced anti-DDoS features may incur additional charges.
+
+### Traffic monitoring results
+
+The WAF dashboard displayed the following results during the validation window (last 3 hours):
+
+| Metric | Observed result |
+|---|---:|
+| Total requests | 101 |
+| Allowed requests | 101 |
+| Blocked requests | 0 |
+| CAPTCHA requests | 0 |
+| Challenged requests | 0 |
+| Monetized requests | 0 |
+
+The dashboard confirms that CloudFront requests were inspected and allowed during normal application testing. Malicious request blocking was not independently tested.
 
 ## Security Considerations
 
-- Private S3 bucket with restricted public access
-- CloudFront Origin Access Control
+- Private S3 bucket and CloudFront Origin Access Control
 - HTTPS content delivery
 - IAM-based service permissions
-- AWS credentials stored in GitHub Actions secrets
-- Temporary AWS session credentials
+- Temporary AWS credentials stored in GitHub Actions secrets
 - No AWS access credentials embedded in frontend code
+- AWS WAF managed security rules and request monitoring
+- CloudWatch logs for backend troubleshooting
 
-This project is an educational demonstration. Production deployment would require additional authentication, authorization, payment security, API protection, and comprehensive security testing.
+This is an educational application, not a production-ready commerce platform. Direct API Gateway HTTP API requests are outside the CloudFront Web ACL. Browser session identifiers are not authentication. Production deployment requires authentication, authorization, API protection, payment security and additional testing. Terraform reconciliation is required before further infrastructure deployments against the existing distribution.
 
 ## Testing and Validation
 
-| Test Case | Status |
+| Test | Result |
 |---|---|
 | Terraform infrastructure deployment | Passed |
-| Product catalog retrieval | Passed |
-| DynamoDB product seeding | Passed |
+| DynamoDB catalog seeding (50 products) | Passed |
+| Product retrieval | Passed |
 | Product search and filtering | Passed |
-| Shopping cart operations | Passed |
-| Order creation | Passed |
-| Order retrieval | Passed |
+| Cart retrieval, addition and removal | Passed |
+| Order creation and retrieval | Passed |
 | S3 frontend deployment | Passed |
 | CloudFront content delivery | Passed |
 | Redesigned frontend integration | Passed |
+| WAF creation and CloudFront association | Verified |
+| Website functionality after WAF association | Passed |
+| WAF traffic monitoring | Verified — 101 allowed requests |
+| Malicious request blocking | Not independently tested |
+| Terraform reconciliation for WAF | Pending |
 
 ## Project Screenshots
 
-Application screenshots and AWS infrastructure screenshots will be added here.
+Application and AWS infrastructure screenshots will be added here.
+
+<!-- Suggested screenshots: storefront, cart, order tracking, GitHub Actions, DynamoDB, API Gateway, Lambda, S3, CloudFront, WAF rules and WAF traffic monitoring. Add relative image links after uploading the actual files. -->
 
 ## Key Learnings
 
-Through this project, I gained practical experience in:
-
-- Designing AWS serverless architectures
-- Provisioning cloud infrastructure using Terraform
-- Developing and integrating serverless APIs
-- Working with DynamoDB NoSQL databases
-- Automating deployments using GitHub Actions
-- Managing AWS IAM permissions
-- Hosting static applications using S3 and CloudFront
-- Integrating frontend applications with cloud backends
+- Designing and deploying AWS serverless architectures
+- Provisioning infrastructure with Terraform
+- Developing and integrating HTTP APIs and Lambda functions
+- Working with DynamoDB NoSQL data storage
+- Automating deployments and catalog seeding with GitHub Actions
+- Managing IAM permissions and temporary AWS credentials
+- Hosting private static content through S3 and CloudFront
+- Configuring AWS WAF and reviewing request metrics
+- Understanding infrastructure drift from manual console changes
 - Troubleshooting cloud infrastructure and application deployments
 
 ## Future Enhancements
 
-- Amazon Cognito user authentication
-- User-specific order history
-- Product image integration
-- Secure payment gateway integration
-- Advanced monitoring and alerting
-- API rate limiting and protection
-- Automated application testing
-- Environment-specific deployment configurations
+Potential extensions, not implemented in the current project:
 
-## Live Application
-
-[CloudCart E-Commerce Application](https://d1l0q6uof2kow.cloudfront.net)
-
-> The application was deployed using a temporary Pluralsight AWS sandbox. The live URL may become unavailable after the sandbox expires.
+- Amazon Cognito authentication and user-specific order history
+- Product image integration and secure payment processing
+- API protection and automated security testing
+- Environment-specific deployment configuration
+- Terraform-managed WAF configuration
 
 ## Author
 
@@ -424,4 +424,4 @@ Aspiring Cloud Engineer | AWS | DevOps | Terraform | CI/CD
 
 ---
 
-Built as a hands-on Cloud Computing and DevOps project to demonstrate serverless application development, Infrastructure as Code, and automated cloud deployments.
+Built as a hands-on Cloud Computing and DevOps project demonstrating serverless application development, Infrastructure as Code, automated cloud deployments and web application security.
