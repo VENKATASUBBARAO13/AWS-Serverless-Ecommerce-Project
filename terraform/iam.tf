@@ -76,3 +76,22 @@ resource "aws_iam_role_policy" "cart_dynamodb" {
     }]
   })
 }
+
+# Orders microservice DynamoDB permissions
+
+resource "aws_iam_role_policy" "orders_dynamodb" {
+  name = "${var.project_name}-orders-dynamodb-policy"
+  role = aws_iam_role.lambda["orders"].name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem"
+      ]
+      Resource = module.dynamodb.orders_table_arn
+    }]
+  })
+}
