@@ -115,9 +115,8 @@ for category, products in catalog.items():
         try:
             candidate = manifest.get(filename)
 
-            if not candidate:
+            if not candidate or not candidate.get("approved", False):
                 candidate = search_image(name)
-
                 if not candidate:
                     print(f"No suitable candidate: {name}")
                     continue
