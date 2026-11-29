@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CloudCart - AWS Serverless E-Commerce Application">
+    <title>CloudCart | Online Shopping</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <nav class="navbar">
+            <a href="#" class="logo">Cloud<span>Cart</span></a>
+
+            <div class="nav-links">
+                <a href="#products">Products</a>
+                <button id="track-order-btn">Track Order</button>
+                <button id="cart-btn">
+                    Cart <span id="cart-count">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">THE CLOUD SHOPPING EXPERIENCE</span>
+                <h1>Discover. Shop. Simplify.</h1>
+                <p>Explore our collection and enjoy a seamless shopping experience.</p>
+                <a href="#products" class="primary-btn">Explore Products</a>
+            </div>
+        </section>
+
+        <section id="products" class="products-section">
+            <div class="section-heading">
+                <h2>Featured Products</h2>
+                <p>Discover our latest collection.</p>
+            </div>
+
+            <div class="product-toolbar">
+                <input
+                    type="search"
+                    id="search-input"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                >
+                <select id="category-filter" aria-label="Filter by category">
+                    <option value="all">All Categories</option>
+                </select>
+            </div>
+
+            <div id="product-list" class="product-grid">
+                <p class="loading">Loading products...</p>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="cart-dialog" class="cart-dialog">
+        <div class="dialog-header">
+            <h2>Your Shopping Cart</h2>
+            <button id="close-cart" aria-label="Close cart">&times;</button>
+        </div>
+
+        <div id="cart-items"></div>
+
+        <div class="cart-summary">
+            <div class="cart-total">
+                <span>Total</span>
+                <strong id="cart-total">₹0</strong>
+            </div>
+            <button id="checkout-btn" class="primary-btn">
+                Place Order
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="order-dialog" class="order-dialog">
+        <div class="dialog-header">
+            <h2>Track Your Order</h2>
+            <button id="close-order" aria-label="Close order tracking">&times;</button>
+        </div>
+
+        <form id="track-order-form">
+            <label for="order-id">Order ID</label>
+            <input
+                type="text"
+                id="order-id"
+                placeholder="Enter your order ID"
+                required
+            >
+            <button type="submit" class="primary-btn">
+                Track Order
+            </button>
+        </form>
+
+        <div id="order-result"></div>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <h3>CloudCart</h3>
+            <p>A serverless e-commerce application powered by AWS.</p>
+            <p>Built with AWS Lambda, API Gateway, DynamoDB, Terraform and GitHub Actions.</p>
+            <p>&copy; 2026 CloudCart. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
