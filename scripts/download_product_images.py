@@ -49,9 +49,9 @@ def search_image(name):
         params={
             "action": "query",
             "generator": "search",
-            "gsrsearch": name,
+            "gsrsearch": f'intitle:"{name}"',
             "gsrnamespace": 6,
-            "gsrlimit": 5,
+            "gsrlimit": 20,
             "prop": "imageinfo",
             "iiprop": "url|mime|extmetadata",
             "iiurlwidth": 800,
