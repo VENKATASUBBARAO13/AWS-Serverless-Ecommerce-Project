@@ -56,3 +56,23 @@ resource "aws_iam_role_policy" "products_dynamodb" {
     }]
   })
 }
+
+# Cart microservice DynamoDB permissions
+
+resource "aws_iam_role_policy" "cart_dynamodb" {
+  name = "${var.project_name}-cart-dynamodb-policy"
+  role = aws_iam_role.lambda["cart"].name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "dynamodb:Query",
+        "dynamodb:PutItem",
+        "dynamodb:DeleteItem"
+      ]
+      Resource = module.dynamodb.cart_table_arn
+    }]
+  })
+}
